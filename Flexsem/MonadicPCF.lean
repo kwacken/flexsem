@@ -1,19 +1,19 @@
 module
   import Flexsem.Context
 
-inductive Ty : Type where
-  | nat
-  | arr (A B : Ty)
-  | mon (A : Ty)
-
-open Ty
-
 ---------------------------------------- Param ----------------------------------------
 
 structure Sig : Type 1 where
   oper : Type
 
 ---------------------------------------- Syntax ----------------------------------------
+
+inductive Ty : Type where
+  | nat
+  | arr (A B : Ty)
+  | mon (A : Ty)
+
+open Ty
 
 inductive Tm (O : Sig) : Ctx Ty → Ty → Type where
   | var : Var Γ A → Tm O Γ A
