@@ -78,20 +78,20 @@ inductive Freer (O : Sig m) (α : m → Type) : m → Type where
 def Freer.coerce {O : Sig m} {e1 e2 : m} (h : m.leq e1 e2) : Freer O α e1 → Freer O α e2
   | leaf a => weak h (leaf a)
   | node o n k => weak h (node o n k)
-  | weak h' f => weak (m.isPoMonoid.isPartialOrder.leq_trans h' h) f
+  | weak h' f => weak (m.isPoMonoid.leq_trans h' h) f
 
 def Freer.coe {O : Sig m} {e1 e2 : m} (h : e1 = e2) : Freer O α e1 → Freer O α e2 :=
-  fun f => f.coerce (match h with | Eq.refl _ => m.isPoMonoid.isPartialOrder.leq_refl)
+  fun f => f.coerce (match h with | Eq.refl _ => m.isPoMonoid.leq_refl)
 
 def Freer.bind {O : Sig m} {α β} : Freer O α e1 → (∀ {e}, α e → Freer O β (m.op e e2)) → Freer O β (m.op e1 e2)
   | leaf a => fun f => f a
-  | node o v k => fun f => (node o v (fun b => (k b).bind f)).coe m.isPoMonoid.isMonoid.op_assoc.symm
+  | node o v k => fun f => (node o v (fun b => (k b).bind f)).coe m.isPoMonoid.op_assoc.symm
   | weak h q => fun f => weak (m.isPoMonoid.op_mono_left h) (q.bind f)
 
 def Freer.bind1 {O : Sig m} {α β} : Freer O α e1 → (∀ {e}, α e → Freer O β e) → Freer O β e1 :=
   fun q f =>
-   let x := Freer.bind (e2 := m.unit) q (fun a => (f a).coe m.isPoMonoid.isMonoid.unit_right.symm);
-   x.coe m.isPoMonoid.isMonoid.unit_right
+   let x := Freer.bind (e2 := m.unit) q (fun a => (f a).coe m.isPoMonoid.unit_right.symm);
+   x.coe m.isPoMonoid.unit_right
 
 abbrev Tm.Graded (O : Sig m) (Γ : Ctx (Ty O)) (A : Ty O): m → Type :=
   fun e => Tm O Γ (mon e A)
@@ -110,7 +110,7 @@ def done : Tm O Γ A → A.denote O Γ :=
     | mon _ _ => Freer.leaf t
 
 def Freer.run {O : Sig m} {Γ : Ctx (Ty O)} : (o : O.oper) → Nat → Freer O (Tm.Graded O Γ nat) (O.gr o) :=
-  fun o n => (node o n (fun m => leaf (Tm.ret (Tm.cst m)))).coe m.isPoMonoid.isMonoid.unit_right
+  fun o n => (node o n (fun m => leaf (Tm.ret (Tm.cst m)))).coe m.isPoMonoid.unit_right
 
 def Tm.step {O : Sig m} {Γ : Ctx (Ty O)} {A : Ty O} (h : Γ = []) : Tm O Γ A → A.denote O Γ
   | var i => match i with | Var.vq => nomatch h | Var.vp _ => nomatch h
@@ -127,7 +127,7 @@ def Tm.step {O : Sig m} {Γ : Ctx (Ty O)} {A : Ty O} (h : Γ = []) : Tm O Γ A �
   | sub h t => Freer.weak h (done t)
   | op o (cst n) => Freer.run o n
   | op o t => done (op o (t.step h))
-  | bnd (ret t) u => (done (Substitution.beta u t)).coe m.isPoMonoid.isMonoid.unit_left.symm
+  | bnd (ret t) u => (done (Substitution.beta u t)).coe m.isPoMonoid.unit_left.symm
   | bnd t u => Freer.bind (t.step h) (fun t' => done (bnd t' u))
   | fix t => done (Substitution.beta t (fix t))
 
