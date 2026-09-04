@@ -4,6 +4,9 @@ module
 @[expose]
 public def Ctx (α : Type u) : Type u := List α
 @[expose]
+public def Ctx.empty {α : Type u} : Ctx α :=
+  []
+@[expose]
 public def Ctx.ext {α : Type u} : Ctx α → α → Ctx α :=
   fun Γ A => A :: Γ
 
@@ -23,8 +26,8 @@ public def Renaming.p {α} {Γ Δ : Ctx α} {A : α}: Renaming Γ Δ → Renamin
 public def Renaming.weaken {α} {Γ : Ctx α} {A : α}: Renaming (Γ.ext A) Γ :=
   Var.vp
 
-public class Rename {α : Type u} (Tm : Ctx α → Type v) : Type _ where
-  rename : {Γ Δ : Ctx α} → Tm Δ → Renaming Γ Δ → Tm Γ
+public class Rename {α : Type u} (Tm : Ctx α → α → Type v) : Type _ where
+  rename : {Γ Δ : Ctx α} → {A : α} → Tm Δ A → Renaming Γ Δ → Tm Γ A
 
 @[expose]
 public def Substitution {α : Type u} (Tm : Ctx α → α → Type v) (Γ Δ : Ctx α): Type _ := ∀ {A}, Var Δ A → Tm Γ A
@@ -38,17 +41,17 @@ public class Subst {α : Type u} (Tm : Ctx α → α → Type v) : Type _ extend
 public def Renaming.toSubst [HasVar Tm] : Renaming Γ Δ → Substitution Tm Γ Δ :=
   fun σ _ v => HasVar.inj (σ v)
 
-public instance [Subst Tm] {A} : Rename (fun Γ => Tm Γ A) where
+public instance [Subst Tm] : Rename Tm where
   rename := fun t σ => Subst.subst t (σ.toSubst)
 
 public def Substitution.id [HasVar Tm] : Substitution Tm Γ Γ :=
-  Renaming.id.toSubst
+  HasVar.inj
 
 public def Substitution.weaken [HasVar Tm]: Substitution Tm (Γ.ext A) Γ :=
-  Renaming.weaken.toSubst
+  HasVar.inj ∘ Var.vp
 
-public def Substitution.p [Subst Tm]: Substitution Tm Γ Δ → Substitution Tm (Γ.ext A) (Δ.ext A) :=
-  fun σ _ v => match v with | Var.vq => HasVar.inj Var.vq | Var.vp x => Subst.subst (σ x) Substitution.weaken
+public def Substitution.p [HasVar Tm] [Rename Tm]: Substitution Tm Γ Δ → Substitution Tm (Γ.ext A) (Δ.ext A) :=
+  fun σ _ v => match v with | Var.vq => HasVar.inj Var.vq | Var.vp x => Rename.rename (σ x) Renaming.weaken
 
 public def Substitution.ext : Substitution Tm Γ Δ → Tm Γ A → Substitution Tm Γ (Δ.ext A) :=
   fun σ t _ v => match v with | Var.vq => t | Var.vp x => σ x
