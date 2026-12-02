@@ -1,3 +1,9 @@
--- This module serves as the root of the `Flexsem` library.
--- Import modules here that should be built as part of the library.
-import Flexsem.Basic
+module
+
+public import Flexsem.Context
+public import Flexsem.Algebra
+public import Flexsem.MonadicPCF
+public import Flexsem.GrMonadicPCF
+public import Flexsem.TGrMonadicPCF
+public import Flexsem.TPCGrMonadicPCF
+public import Flexsem.EffectSystem

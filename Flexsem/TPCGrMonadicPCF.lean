@@ -1,6 +1,15 @@
 module
-  import Flexsem.Context
-  import Flexsem.Algebra
+import Flexsem.Context
+import Flexsem.Algebra
+
+/-!
+# Category-graded monadic PCF with grade quantifiers and constraints
+
+`TGrMonadicPCF` with universal and existential quantification over grades (`all`, `exi`)
+and with equations between grades. A term of `assrt e1 e2 A` is a term of `A` under the
+hypothesis `e1 = e2` (`assume`, `provide`); a term of `guard e1 e2 A` pairs a term of `A`
+with a proof of `e1 = e2` (`ensure`, `given`).
+-/
 
 ---------------------------------------- Param ----------------------------------------
 
@@ -154,7 +163,9 @@ def Freer.run {O : Sig m} {Γ : Ctx (Ty O)} : (o : O.oper) → Nat → Freer O (
 def Tm.step {O : Sig m} {Γ : Ctx (Ty O)} {A : Ty O} (h : Γ = []) : Tm O Γ A → A.denote O Γ
   | var i => match i with | Var.vq => nomatch h | Var.vp _ => nomatch h
   | cst n => done (cst n)
+  | suc (cst n) => done (cst (n + 1))
   | suc t => done (suc (t.step h))
+  | prd (cst n) => done (cst (n - 1))
   | prd t => done (prd (t.step h))
   | ifz (cst 0) u _ => done u
   | ifz (cst _) _ v => done v

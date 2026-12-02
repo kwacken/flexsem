@@ -1,10 +1,6 @@
 name = "flexsem"
 version = "0.1.0"
-defaultTargets = ["flexsem"]
+defaultTargets = ["Flexsem"]
 
 [[lean_lib]]
 name = "Flexsem"
-
-[[lean_exe]]
-name = "flexsem"
-root = "Main"

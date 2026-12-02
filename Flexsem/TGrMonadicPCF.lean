@@ -1,6 +1,14 @@
 module
-  import Flexsem.Context
-  import Flexsem.Algebra
+import Flexsem.Context
+import Flexsem.Algebra
+
+/-!
+# Category-graded monadic PCF
+
+As `GrMonadicPCF`, with grades the morphisms of a category `m` enriched in partial
+orders: `mon e A` has `e : m.hom k1 k2`, `ret` has an identity, `bnd` composes, and an
+operation `o` has a grade from `O.dom o` to `O.cod o`.
+-/
 
 ---------------------------------------- Param ----------------------------------------
 
@@ -112,7 +120,9 @@ def Freer.run {O : Sig m} {Γ : Ctx (Ty O)} : (o : O.oper) → Nat → Freer O (
 def Tm.step {O : Sig m} {Γ : Ctx (Ty O)} {A : Ty O} (h : Γ = []) : Tm O Γ A → A.denote O Γ
   | var i => match i with | Var.vq => nomatch h | Var.vp _ => nomatch h
   | cst n => done (cst n)
+  | suc (cst n) => done (cst (n + 1))
   | suc t => done (suc (t.step h))
+  | prd (cst n) => done (cst (n - 1))
   | prd t => done (prd (t.step h))
   | ifz (cst 0) u _ => done u
   | ifz (cst _) _ v => done v

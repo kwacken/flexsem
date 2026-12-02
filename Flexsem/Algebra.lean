@@ -1,7 +1,12 @@
 module
 
-def Eq.substt {α : Sort u} {motive : α → Sort v} {a b : α} : a = b → motive a → motive b
-  | Eq.refl _ => fun x => x
+/-!
+# Grade algebras
+
+Partial orders, partially ordered monoids (the grades of `GrMonadicPCF`), and categories
+enriched in partial orders, whose composition is monotone in each argument (the grades of
+`TGrMonadicPCF` and `TPCGrMonadicPCF`).
+-/
 
 public structure IsPartialOrder (α : Type u) where
   leq : α → α → Prop

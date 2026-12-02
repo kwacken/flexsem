@@ -1,5 +1,14 @@
 module
-  import Flexsem.Context
+import Flexsem.Context
+
+/-!
+# Monadic PCF
+
+PCF with a monad type `mon A` and operations `op o : nat → mon nat` from a signature.
+`Tm.step` is the small-step semantics of closed terms. At a type `mon A` the reduct is a
+tree in the free monad `Freer O`, whose nodes are operation calls and whose leaves are
+terms; at other types it is a term. `Tm.stepn` iterates it.
+-/
 
 ---------------------------------------- Param ----------------------------------------
 
@@ -96,7 +105,9 @@ def Freer.run : (o : O.oper) → Nat → Freer O (Tm O Γ (mon nat)) :=
 def Tm.step (h : Γ = []) : Tm O Γ A → A.denote O Γ
   | var i => match i with | Var.vq => nomatch h | Var.vp _ => nomatch h
   | cst n => done (cst n)
+  | suc (cst n) => done (cst (n + 1))
   | suc t => done (suc (t.step h))
+  | prd (cst n) => done (cst (n - 1))
   | prd t => done (prd (t.step h))
   | ifz (cst 0) u _ => done u
   | ifz (cst _) _ v => done v
@@ -120,3 +131,4 @@ def dbind : A.denote O Γ → (Tm O Γ A → A.denote O Γ) → A.denote O Γ :=
 def Tm.stepn : Nat → Tm O [] A → A.denote O []
   | 0 => fun t => done t
   | n + 1 => fun t => dbind (t.stepn n) (fun t' => t'.step (Eq.refl _))
+

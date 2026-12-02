@@ -1,5 +1,12 @@
-
 module
+
+/-!
+# Contexts, variables and substitution
+
+The syntax is intrinsically scoped. A context is a list of types, and `Var Γ A` is a
+de Bruijn index of type `A` in `Γ`. Renamings and substitutions are maps on variables,
+and the classes `Rename` and `Subst` are the operations each language implements.
+-/
 
 @[expose]
 public def Ctx (α : Type u) : Type u := List α

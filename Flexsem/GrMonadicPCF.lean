@@ -1,6 +1,16 @@
 module
-  import Flexsem.Context
-  import Flexsem.Algebra
+import Flexsem.Context
+import Flexsem.Algebra
+
+/-!
+# Graded monadic PCF
+
+The monad type is graded, `mon e A`, by a partially ordered monoid `m`: `ret` has the
+unit, `bnd` multiplies grades, `sub` is subgrading, and each operation has a grade. The
+trees `Freer O α e` are graded the same way, with a node `weak` for subgrading. Their
+leaves are graded too, and the continuation of `Freer.bind` is defined at every grade of
+a leaf. `Tm.step` preserves the grade.
+-/
 
 ---------------------------------------- Param ----------------------------------------
 
@@ -115,7 +125,9 @@ def Freer.run {O : Sig m} {Γ : Ctx (Ty O)} : (o : O.oper) → Nat → Freer O (
 def Tm.step {O : Sig m} {Γ : Ctx (Ty O)} {A : Ty O} (h : Γ = []) : Tm O Γ A → A.denote O Γ
   | var i => match i with | Var.vq => nomatch h | Var.vp _ => nomatch h
   | cst n => done (cst n)
+  | suc (cst n) => done (cst (n + 1))
   | suc t => done (suc (t.step h))
+  | prd (cst n) => done (cst (n - 1))
   | prd t => done (prd (t.step h))
   | ifz (cst 0) u _ => done u
   | ifz (cst _) _ v => done v
